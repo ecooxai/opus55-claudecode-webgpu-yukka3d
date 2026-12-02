@@ -2,14 +2,14 @@
 import { chromium } from 'playwright-core';
 import os from 'node:os';
 import fs from 'node:fs';
-const [tag = 'test', viewsArg = 'front,left,back,right', backend = 'webgpu', url0 = 'http://localhost:5181/'] = process.argv.slice(2);
+const [tag = 'test', viewsArg = 'front,left,back,right', backend = 'webgl', url0 = 'http://localhost:5181/'] = process.argv.slice(2);
 const t0 = Date.now();
 fs.mkdirSync('shots', { recursive: true });
 let maxLoad = 0, minFree = Infinity;
 const mon = setInterval(() => { maxLoad = Math.max(maxLoad, os.loadavg()[0]); minFree = Math.min(minFree, os.freemem()); }, 1000);
 process.env.__EGL_VENDOR_LIBRARY_FILENAMES = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json';
 const browser = await chromium.launch({ executablePath: '/home/a/.local/archpkg/pacman/usr/bin/chromium', headless: true,
-  args: ['--headless=new', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-angle=gl-egl', '--enable-gpu'] });
+  args: ['--headless=new', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--enable-features=Vulkan', '--use-angle=gl-egl', '--enable-gpu', ...(backend === 'webgl' ? ['--use-angle=vulkan', '--use-vulkan'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1250 } });
 const logs = [];
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.type() + ': ' + m.text()); });

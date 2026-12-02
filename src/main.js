@@ -3,8 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildCharacter } from './character.js';
 import { bgTex, shadowDiscTex, labelTex } from './materials.js';
 
-export const ITERATION = 5;
-export const SCORE = 78;
+export const ITERATION = 10;
+export const SCORE = 86;
 const MODEL_NAME = 'Claude Opus 5.5';
 
 const q = new URLSearchParams(location.search);
@@ -54,7 +54,7 @@ async function start() {
   const scene = new THREE.Scene();
   scene.background = bgTex();
   const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 50);
-  const target = new THREE.Vector3(0, 0.93, 0);
+  const target = new THREE.Vector3(0, 0.95, 0);
 
   // lights: anime key from front-left, cool fill, back rim
   scene.add(new THREE.HemisphereLight('#fff4f0', '#b7cbe4', 1.0));
@@ -77,11 +77,11 @@ async function start() {
 
   // model name above the 3D model
   const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(MODEL_NAME, 'Claude Code · WebGPU'), transparent: true, depthWrite: false }));
-  label.scale.set(0.8, 0.2, 1); label.position.set(0, 1.86, 0); scene.add(label);
+  label.scale.set(0.8, 0.2, 1); label.position.set(0, 1.84, 0); scene.add(label);
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(target); controls.enableDamping = true; controls.minDistance = 1.0; controls.maxDistance = 8;
-  const DIST = 4.9;
+  const DIST = 4.65;
   const setView = (v) => {
     if (v === 'face') { camera.position.set(0, 1.5, 1.25); controls.target.set(0, 1.45, 0); controls.update(); return; }
     if (v === 'upper') { camera.position.set(0, 1.4, 2.6); controls.target.set(0, 1.15, 0); controls.update(); return; }

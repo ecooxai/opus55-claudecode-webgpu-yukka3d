@@ -15,7 +15,7 @@ export function buildCharacter() {
     hair: toon('#ffffff', { vertexColors: true, rim: '#a8a4ff', rimK: 1.3 }),
     shirt: toon('#ffffff', { map: patternTex([1.2, 1.2]), rim: '#ffffff' }),
     shirtTorso: null,
-    shorts: toon('#ffffff', { map: patternTex([2.2, 0.8]), side: THREE.DoubleSide }),
+    shorts: toon('#d6ecf4', { map: patternTex([2.2, 0.8]), side: THREE.DoubleSide }),
     sleeve: toon('#ffffff', { map: patternTex([1.6, 0.6]), side: THREE.DoubleSide }),
     white: toon(PAL.white, { rim: '#ffffff', rimK: 0.6 }),
     fluff: toon('#fbfbff', { rim: '#ffffff', rimK: 1.4 }),
@@ -63,7 +63,7 @@ export function buildCharacter() {
 
   // ---------- TORSO / SHIRT ----------
   // keys: y, halfW, halfD, zOff
-  const TK = [[0.79, 0.168, 0.126, 0.008], [0.85, 0.162, 0.12, 0.006], [0.94, 0.152, 0.112, 0.0], [1.05, 0.162, 0.118, 0.008],
+  const TK = [[0.64, 0.18, 0.136, 0.012], [0.74, 0.163, 0.126, 0.008], [0.85, 0.156, 0.118, 0.004], [0.94, 0.152, 0.112, 0.0], [1.05, 0.162, 0.118, 0.008],
     [1.15, 0.168, 0.112, 0.006], [1.23, 0.168, 0.098, -0.002], [1.285, 0.14, 0.078, -0.008], [1.315, 0.085, 0.055, -0.01], [1.335, 0.042, 0.04, -0.012]];
   const SE = 2.6; // superellipse exponent
   const torsoPt = (ph, y, o, extra = 0) => {
@@ -90,13 +90,13 @@ export function buildCharacter() {
   })();
   const shirtTex = new THREE.CanvasTexture(shirtCanvas); shirtTex.colorSpace = THREE.SRGBColorSpace; shirtTex.anisotropy = 8;
   M.shirtTorso = toon('#ffffff', { map: shirtTex });
-  const y0 = 0.79, y1 = 1.335;
+  const y0 = 0.64, y1 = 1.335;
   const shirtGeo = paramGeo(72, 40, (u, v, o) => {
     const ph = u * Math.PI * 2 - Math.PI;
     const y = lerp(y0, y1, v);
     torsoPt(ph, y, o);
     // fabric folds near hem
-    const fold = Math.sin(ph * 9 + 1.3) * 0.004 * smooth(0.97, 0.79, y);
+    const fold = Math.sin(ph * 9 + 1.3) * 0.004 * smooth(0.9, 0.64, y);
     o.x += Math.sin(ph) * fold; o.z += Math.cos(ph) * fold;
   }, { wrapU: true, centerFn: (u, v, c) => c.set(0, lerp(y0, y1, v), 0) });
   // UV scaled to physical size for even pattern
@@ -110,14 +110,17 @@ export function buildCharacter() {
   }
   const shirt = mesh(shirtGeo, M.shirtTorso, [SLINE, 0.002]);
   root.add(shirt);
+  { const hem = []; for (let k = 0; k <= 96; k++) { const ph = k / 96 * Math.PI * 2 - Math.PI; const q = torsoPt(ph, y0 + 0.002, V(), 0.003);
+      const fold = Math.sin(ph * 9 + 1.3) * 0.004; q.x += Math.sin(ph) * fold; q.z += Math.cos(ph) * fold; hem.push(q); }
+    root.add(mesh(sweep(hem, { segs: 192, radial: 6, width: () => 0.0024 }), toon('#7fa6c2'))); }
   // V-neck skin patch (chest) lying just above shirt surface
   const vGeo = paramGeo(20, 16, (u, v, o) => {
     const y = lerp(1.175, 1.33, v);
     const hw = lerp(0.004, 0.05, smooth(0, 1, v));
     const x = (u * 2 - 1) * hw;
-    o.set(x, y, frontZ(x, y) + 0.0015);
+    o.set(x, y, frontZ(x, y) + 0.0045);
   }, { flip: null, centerFn: (u, v, c) => c.set(0, lerp(1.175, 1.33, v), -0.1) });
-  root.add(mesh(vGeo, M.skin));
+  { const vm = mesh(vGeo, toon('#ffe2d6')); vm.receiveShadow = false; vm.castShadow = false; root.add(vm); }
   // collar lapels: projected shapes
   const projShape = (pts2d, mat, lift, outline, thick = 0.004) => {
     const shape = new THREE.Shape(pts2d.map(p => new THREE.Vector2(p[0], p[1])));
@@ -146,10 +149,10 @@ export function buildCharacter() {
     { segs: 24, radial: 10, width: () => 0.006, thick: () => 0.018 }), M.white, [WLINE, 0.0012]));
   // placket line + buttons
   const placket = [];
-  for (let y = 1.17; y >= 0.80; y -= 0.02) placket.push(V(0.006, y, frontZ(0.006, y) + 0.002));
+  for (let y = 1.17; y >= 0.65; y -= 0.02) placket.push(V(0.006, y, frontZ(0.006, y) + 0.002));
   root.add(mesh(sweep(placket, { segs: 40, radial: 6, width: () => 0.0022 }), M.white));
   const btnGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 20); btnGeo.rotateX(Math.PI / 2);
-  for (const y of [1.13, 1.04, 0.95, 0.86]) {
+  for (const y of [1.12, 1.0, 0.88, 0.76]) {
     const b = mesh(btnGeo, M.white, [WLINE, 0.0012]); b.position.set(0.006, y, frontZ(0.006, y) + 0.004);
     const nrm = V(0, 0, 1); b.lookAt(b.position.clone().add(nrm)); root.add(b);
   }
@@ -168,9 +171,9 @@ export function buildCharacter() {
   }
 
   // ---------- SHORTS ----------
-  const SK = [[0.68, 0.2, 0.145], [0.75, 0.205, 0.148], [0.86, 0.182, 0.13], [0.95, 0.16, 0.116]];
+  const SK = [[0.57, 0.19, 0.14], [0.62, 0.18, 0.136], [0.70, 0.15, 0.112], [0.95, 0.138, 0.104]];
   const pelvis = paramGeo(56, 16, (u, v, o) => {
-    const ph = u * Math.PI * 2 - Math.PI, y = lerp(0.68, 0.95, v);
+    const ph = u * Math.PI * 2 - Math.PI, y = lerp(0.57, 0.95, v);
     const [w, d] = profile(SK, y);
     o.set(sp(Math.sin(ph), 0.85) * w, y, sp(Math.cos(ph), 0.85) * d + 0.004);
   }, { wrapU: true, centerFn: (u, v, c) => c.set(0, lerp(0.7, 0.95, v), 0) });
@@ -194,9 +197,10 @@ export function buildCharacter() {
     root.add(mesh(sweep(pts, { segs: 48, radial: 18, width: legR }), M.skin, [LINE, 0.0018]));
     // short leg puff (bloomer) with scalloped frill
     const legDir = L.knee.clone().sub(L.hip).normalize();
-    const p0 = L.hip.clone().add(V(L.s * 0.02, 0.06, 0)), p1 = L.hip.clone().addScaledVector(legDir, 0.17);
+    const atY = (y) => L.hip.clone().lerp(L.knee, (L.hip.y - y) / (L.hip.y - L.knee.y));
+    const p0 = atY(0.73), p1 = atY(0.555);
     const puff = sweep([p0, p0.clone().lerp(p1, 0.5), p1], {
-      segs: 16, radial: 32, width: (t) => lerp(0.115, 0.142, Math.sin(t * Math.PI * 0.85)),
+      segs: 16, radial: 32, width: (t) => lerp(0.078, 0.15, smooth(0.3, 0.8, t)),
     });
     root.add(mesh(puff, M.shorts, [SLINE, 0.002]));
     const fr0 = p1.clone().addScaledVector(legDir, -0.012), fr1 = p1.clone().addScaledVector(legDir, 0.035);
@@ -224,7 +228,7 @@ export function buildCharacter() {
     // character right (-x): raised, hand at side of head
     { sh: V(-0.15, 1.255, -0.01), el: V(-0.29, 1.215, 0.09), wr: V(-0.205, 1.4, 0.065), s: -1, pose: 'raised' },
     // character left (+x): hanging down holding pillow
-    { sh: V(0.15, 1.255, -0.01), el: V(0.205, 0.97, -0.035), wr: V(0.225, 0.665, 0.02), s: 1, pose: 'grip' },
+    { sh: V(0.15, 1.255, -0.01), el: V(0.215, 0.91, -0.035), wr: V(0.24, 0.575, 0.03), s: 1, pose: 'grip' },
   ];
   for (const A of arms) {
     const m1 = A.sh.clone().lerp(A.el, 0.5), m2 = A.el.clone().lerp(A.wr, 0.5);
@@ -454,7 +458,7 @@ function buildHair(M) {
     }
   }
   // --- front-shoulder long locks (falling over chest), char right side behind raised hand
-  for (const s of [-1, 1]) {
+  for (const s of [-1]) {
     for (let k = 0; k < 2; k++) {
       const az = s * (1.35 + k * 0.15);
       const p0 = onHead(az, 0.5), p1 = onHead(az, 1.3, 0.01), p2 = onHead(az, 1.8, 0.02);
@@ -477,18 +481,18 @@ function buildHeadband(M) {
   const C = HEAD;
   const pts = [];
   for (let k = 0; k <= 24; k++) {
-    const a = lerp(-1.75, 1.75, k / 24); // -x .. +x over the top
+    const a = lerp(-2.05, 2.05, k / 24); // -x .. +x over the top, down to the ears
     const tilt = 0.12; // lean forward slightly
     const ry = HR.y + 0.03, rx = HR.x + 0.03;
     const y = Math.cos(a) * ry, x = Math.sin(a) * rx;
     pts.push(V(C.x + x, C.y + y * Math.cos(tilt) - 0.006, C.z + 0.022 + y * Math.sin(tilt) * 0.6 + 0.012 * Math.cos(a)));
   }
-  const geo = sweep(pts, { segs: 96, radial: 20, width: () => 0.021, thick: () => 0.018 });
+  const geo = sweep(pts, { segs: 96, radial: 20, width: (t) => 0.02 * (0.75 + 0.25 * Math.sin(t * Math.PI)), thick: () => 0.017 });
   // fluffy towel displacement
   const p = geo.attributes.position, n = geo.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const d = noise3(x * 45, y * 45, z * 45) * 0.0022 + noise3(x * 110, y * 110, z * 110) * 0.0006;
+    const d = noise3(x * 40, y * 40, z * 40) * 0.0018 + noise3(x * 90, y * 90, z * 90) * 0.0004;
     p.setXYZ(i, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d);
   }
   geo.computeVertexNormals();
@@ -516,7 +520,7 @@ function buildHeadband(M) {
     const tail = sweep([V(0, 0, 0), V(s * 0.012, -0.018, 0.003), V(s * 0.022, -0.035, 0.0)], { segs: 12, radial: 10, width: (t) => 0.009 + t * 0.004, thick: () => 0.0035, refFn: () => V(0, 0, 1) });
     bow.add(mesh(tail, M.fluff, [WLINE, 0.0012]));
   }
-  const bp = pts[16];
+  const bp = pts[15];
   bow.position.copy(bp).add(V(0.006, 0.02, 0.012));
   bow.rotation.set(-0.35, 0.25, -0.6);
   g.add(bow);
@@ -525,7 +529,7 @@ function buildHeadband(M) {
 
 function buildPillow(M, arm) {
   const g = new THREE.Group(); g.name = 'pillow';
-  const a = 0.25, b = 0.18, c = 0.115;
+  const a = 0.262, b = 0.19, c = 0.115;
   const e1 = 0.95, e2 = 0.3;
   const ptAt = (th, ph, o) => {
     const ct = Math.cos(th), st = Math.sin(th);
@@ -549,12 +553,12 @@ function buildPillow(M, arm) {
   g.add(mesh(sweep(seam, { segs: 400, radial: 6, width: () => 0.0032 }), M.piping));
   // place: held corner near left hand grip, hanging diagonally down-left behind legs
   const hold = arm.wr.clone().add(V(0.0, -0.075, -0.01));
-  const ang = Math.atan2(-0.97, -0.25); // direction from corner to center (down, slightly left)
+  const ang = Math.atan2(-0.9, -0.43); // direction from corner to center (down, slightly left)
   const cornerDir = Math.atan2(b, a);
-  g.rotation.set(0.08, 0.3, 0);
+  g.rotation.set(0.42, 0.32, 0);
   g.rotateZ(ang - (cornerDir + Math.PI));
   g.updateMatrixWorld();
   const cornerWorld = V(a * 0.98, b * 0.98, 0).applyQuaternion(g.quaternion);
-  g.position.copy(hold).sub(cornerWorld).add(V(0, 0, -0.07));
+  g.position.copy(hold).sub(cornerWorld).add(V(-0.01, 0, -0.1));
   return g;
 }

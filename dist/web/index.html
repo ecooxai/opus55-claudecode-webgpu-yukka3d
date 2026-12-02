@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pajama Girl 3D — Claude Opus 5.5 · Claude Code · WebGPU</title>
+  <script type="module" crossorigin src="./assets/index-brsaoA10.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-KLdNR-h7.css">
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="hud">
+  <button id="gear" title="Settings">⚙</button>
+  <div id="panel" class="hidden">
+    <h3>Settings</h3>
+    <label>Backend <select id="backend"><option value="webgpu">WebGPU</option><option value="webgl">WebGL 2</option></select></label>
+    <label>Resolution <select id="res">
+      <option value="900x1200">900×1200 (default)</option>
+      <option value="480">480p</option><option value="1280">720p (1280)</option><option value="1080">1080p</option>
+      <option value="2k">2K</option><option value="4k">4K</option></select></label>
+    <label>Orientation <select id="orient"><option value="v">Vertical</option><option value="h">Landscape</option></select></label>
+    <label><input type="checkbox" id="spin" /> Auto rotate</label>
+    <label><input type="checkbox" id="idle" checked /> Idle animation</label>
+    <div class="views"><button data-v="front">Front</button><button data-v="left">Left</button><button data-v="back">Back</button><button data-v="right">Right</button></div>
+  </div>
+</div>
+<div id="msg" class="hidden"></div>
+<div id="badge"></div>
+</body>
+</html>

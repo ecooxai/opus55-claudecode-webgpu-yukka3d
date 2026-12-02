@@ -130,7 +130,7 @@ export function faceTex() {
   // eyes
   for (const sx of [-1, 1]) {
     const cx = X(sx * 0.037), cy = Y(-0.006);
-    const ew = px(0.0235), eh = px(0.027);
+    const ew = px(0.025), eh = px(0.029);
     g.save();
     // eye white shape
     g.beginPath();
