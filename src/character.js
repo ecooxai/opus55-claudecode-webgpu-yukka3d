@@ -63,7 +63,7 @@ export function buildCharacter() {
 
   // ---------- TORSO / SHIRT ----------
   // keys: y, halfW, halfD, zOff
-  const TK = [[0.64, 0.18, 0.136, 0.012], [0.74, 0.163, 0.126, 0.008], [0.85, 0.156, 0.118, 0.004], [0.94, 0.152, 0.112, 0.0], [1.05, 0.162, 0.118, 0.008],
+  const TK = [[0.765, 0.176, 0.132, 0.01], [0.85, 0.156, 0.118, 0.004], [0.94, 0.152, 0.112, 0.0], [1.05, 0.162, 0.118, 0.008],
     [1.15, 0.168, 0.112, 0.006], [1.23, 0.168, 0.098, -0.002], [1.285, 0.14, 0.078, -0.008], [1.315, 0.085, 0.055, -0.01], [1.335, 0.042, 0.04, -0.012]];
   const SE = 2.6; // superellipse exponent
   const torsoPt = (ph, y, o, extra = 0) => {
@@ -90,13 +90,13 @@ export function buildCharacter() {
   })();
   const shirtTex = new THREE.CanvasTexture(shirtCanvas); shirtTex.colorSpace = THREE.SRGBColorSpace; shirtTex.anisotropy = 8;
   M.shirtTorso = toon('#ffffff', { map: shirtTex });
-  const y0 = 0.64, y1 = 1.335;
+  const y0 = 0.765, y1 = 1.335;
   const shirtGeo = paramGeo(72, 40, (u, v, o) => {
     const ph = u * Math.PI * 2 - Math.PI;
     const y = lerp(y0, y1, v);
     torsoPt(ph, y, o);
     // fabric folds near hem
-    const fold = Math.sin(ph * 9 + 1.3) * 0.004 * smooth(0.9, 0.64, y);
+    const fold = Math.sin(ph * 9 + 1.3) * 0.004 * smooth(1.0, 0.765, y);
     o.x += Math.sin(ph) * fold; o.z += Math.cos(ph) * fold;
   }, { wrapU: true, centerFn: (u, v, c) => c.set(0, lerp(y0, y1, v), 0) });
   // UV scaled to physical size for even pattern
@@ -149,10 +149,10 @@ export function buildCharacter() {
     { segs: 24, radial: 10, width: () => 0.006, thick: () => 0.018 }), M.white, [WLINE, 0.0012]));
   // placket line + buttons
   const placket = [];
-  for (let y = 1.17; y >= 0.65; y -= 0.02) placket.push(V(0.006, y, frontZ(0.006, y) + 0.002));
+  for (let y = 1.17; y >= 0.775; y -= 0.02) placket.push(V(0.006, y, frontZ(0.006, y) + 0.002));
   root.add(mesh(sweep(placket, { segs: 40, radial: 6, width: () => 0.0022 }), M.white));
   const btnGeo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 20); btnGeo.rotateX(Math.PI / 2);
-  for (const y of [1.12, 1.0, 0.88, 0.76]) {
+  for (const y of [1.12, 1.01, 0.9, 0.81]) {
     const b = mesh(btnGeo, M.white, [WLINE, 0.0012]); b.position.set(0.006, y, frontZ(0.006, y) + 0.004);
     const nrm = V(0, 0, 1); b.lookAt(b.position.clone().add(nrm)); root.add(b);
   }
@@ -171,9 +171,9 @@ export function buildCharacter() {
   }
 
   // ---------- SHORTS ----------
-  const SK = [[0.57, 0.19, 0.14], [0.62, 0.18, 0.136], [0.70, 0.15, 0.112], [0.95, 0.138, 0.104]];
+  const SK = [[0.6, 0.19, 0.14], [0.66, 0.182, 0.136], [0.765, 0.158, 0.118], [0.95, 0.138, 0.104]];
   const pelvis = paramGeo(56, 16, (u, v, o) => {
-    const ph = u * Math.PI * 2 - Math.PI, y = lerp(0.57, 0.95, v);
+    const ph = u * Math.PI * 2 - Math.PI, y = lerp(0.6, 0.95, v);
     const [w, d] = profile(SK, y);
     o.set(sp(Math.sin(ph), 0.85) * w, y, sp(Math.cos(ph), 0.85) * d + 0.004);
   }, { wrapU: true, centerFn: (u, v, c) => c.set(0, lerp(0.7, 0.95, v), 0) });
@@ -198,9 +198,9 @@ export function buildCharacter() {
     // short leg puff (bloomer) with scalloped frill
     const legDir = L.knee.clone().sub(L.hip).normalize();
     const atY = (y) => L.hip.clone().lerp(L.knee, (L.hip.y - y) / (L.hip.y - L.knee.y));
-    const p0 = atY(0.73), p1 = atY(0.555);
+    const p0 = atY(0.8), p1 = atY(0.605);
     const puff = sweep([p0, p0.clone().lerp(p1, 0.5), p1], {
-      segs: 16, radial: 32, width: (t) => lerp(0.078, 0.15, smooth(0.3, 0.8, t)),
+      segs: 16, radial: 32, width: (t) => lerp(0.085, 0.158, smooth(0.25, 0.75, t)),
     });
     root.add(mesh(puff, M.shorts, [SLINE, 0.002]));
     const fr0 = p1.clone().addScaledVector(legDir, -0.012), fr1 = p1.clone().addScaledVector(legDir, 0.035);
@@ -228,7 +228,7 @@ export function buildCharacter() {
     // character right (-x): raised, hand at side of head
     { sh: V(-0.15, 1.255, -0.01), el: V(-0.29, 1.215, 0.09), wr: V(-0.205, 1.4, 0.065), s: -1, pose: 'raised' },
     // character left (+x): hanging down holding pillow
-    { sh: V(0.15, 1.255, -0.01), el: V(0.215, 0.91, -0.035), wr: V(0.24, 0.575, 0.03), s: 1, pose: 'grip' },
+    { sh: V(0.15, 1.255, -0.01), el: V(0.225, 0.975, -0.035), wr: V(0.255, 0.695, 0.035), s: 1, pose: 'grip' },
   ];
   for (const A of arms) {
     const m1 = A.sh.clone().lerp(A.el, 0.5), m2 = A.el.clone().lerp(A.wr, 0.5);

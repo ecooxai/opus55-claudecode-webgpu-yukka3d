@@ -13,6 +13,7 @@ task start: 05:35
 | 8  | 05:58 | 83 | longer shirt, lower grip arm |
 | 9  | 06:01 | 85 | |
 | 10 | 06:04 | 86 | |
+| 11 | 06:11 | 88 | shirt shortened to hip, visible bloomer shorts, grip hand raised (matches ref proportions) |
 
 Build/test timings: vite build 1.2 s; screenshot 0.4 s/view (WebGL GPU), 5–10 s/view (WebGPU SwiftShader);
 turntable 240 frames 41 s; each 60 s video ≈ 30 s. Nothing exceeded 5 min.

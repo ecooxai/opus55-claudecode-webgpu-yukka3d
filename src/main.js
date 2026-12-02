@@ -3,8 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildCharacter } from './character.js';
 import { bgTex, shadowDiscTex, labelTex } from './materials.js';
 
-export const ITERATION = 10;
-export const SCORE = 86;
+export const ITERATION = 11;
+export const SCORE = 88;
 const MODEL_NAME = 'Claude Opus 5.5';
 
 const q = new URLSearchParams(location.search);
